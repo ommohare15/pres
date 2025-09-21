@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedVerify - Real Prescription Fraud Detection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --text: #333;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="%233498db" fill-opacity="0.1" x="0" y="0" width="100" height="100"/><path fill="%232c3e50" fill-opacity="0.1" d="M0,0 L100,100"/></svg>');
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            color: var(--dark);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+        }
+
+        .btn-accent:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .features {
+            padding: 80px 0;
+            background-color: white;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            color: var(--primary);
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .section-title p {
+            color: var(--dark);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background-color: var(--light);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-card i {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .demo {
+            padding: 80px 0;
+            background-color: #f5f7fa;
+        }
+
+        .upload-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--secondary);
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+
+        .upload-area i {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        #imagePreview {
+            max-width: 100%;
+            max-height: 300px;
+            margin-top: 20px;
+            display: none;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .result-container {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .result-genuine {
+            background-color: rgba(46, 204, 113, 0.2);
+            border: 2px solid var(--success);
+        }
+
+        .result-fake {
+            background-color: rgba(231, 76, 60, 0.2);
+            border: 2px solid var(--accent);
+        }
+
+        .result-container h3 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .confidence-meter {
+            height: 20px;
+            background-color: #ddd;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .confidence-level {
+            height: 100%;
+            border-radius: 10px;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+
+        .confidence-genuine {
+            background-color: var(--success);
+        }
+
+        .confidence-fake {
+            background-color: var(--accent);
+        }
+
+        .ocr-results {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: var(--light);
+            border-radius: 10px;
+            text-align: left;
+            display: none;
+        }
+
+        .ocr-results h4 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .ocr-text {
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .how-it-works {
+            padding: 80px 0;
+            background-color: white;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .step {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            background-color: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            background-color: var(--primary);
+            color: white;
+            padding: 50px 0 20px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .footer-section p {
+            margin-bottom: 15px;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-icons a {
+            color: white;
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+
+        .social-icons a:hover {
+            color: var(--secondary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .feature-grid,
+            .steps {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <i class="fas fa-prescription"></i>
+                    <span>MedVerify</span>
+                </div>
+                <div class="nav-links">
+                    <a href="#features">Features</a>
+                    <a href="#demo">Demo</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#contact">Contact</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Detect Fake Medical Prescriptions with AI</h1>
+            <p>MedVerify uses advanced algorithms to identify fraudulent prescriptions based on pattern recognition and validation rules.</p>
+            <a href="#demo" class="btn btn-accent">Try Detection Now</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Advanced Detection Features</h2>
+                <p>Our system analyzes multiple aspects of prescriptions to identify potential fraud</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <i class="fas fa-signature"></i>
+                    <h3>Pattern Validation</h3>
+                    <p>Validates prescription elements against known patterns and formats.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-pills"></i>
+                    <h3>Drug Consistency Check</h3>
+                    <p>Identifies unusual drug combinations or dosages that deviate from medical standards.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-language"></i>
+                    <h3>Data Inconsistency Detection</h3>
+                    <p>Analyzes data for inconsistencies in formatting, dates, and dosages.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-print"></i>
+                    <h3>Format Analysis</h3>
+                    <p>Examines prescription structure for irregularities and anomalies.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section class="demo" id="demo">
+        <div class="container">
+            <div class="section-title">
+                <h2>Prescription Analysis</h2>
+                <p>Enter prescription details to check for potential fraud indicators</p>
+            </div>
+            <div class="upload-container">
+                <div class="form-group">
+                    <label for="doctorName">Doctor's Name *</label>
+                    <input type="text" id="doctorName" placeholder="Enter full name (e.g. Dr. John Smith)">
+                </div>
+                <div class="form-group">
+                    <label for="licenseNumber">Medical License Number *</label>
+                    <input type="text" id="licenseNumber" placeholder="Format: AA1234567">
+                </div>
+                <div class="form-group">
+                    <label for="medication">Medication *</label>
+                    <input type="text" id="medication" placeholder="Enter medication name">
+                </div>
+                <div class="form-group">
+                    <label for="dosage">Dosage *</label>
+                    <input type="text" id="dosage" placeholder="e.g. 500mg">
+                </div>
+                <div class="form-group">
+                    <label for="quantity">Quantity *</label>
+                    <input type="number" id="quantity" placeholder="Number of units" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label for="refills">Refills</label>
+                    <select id="refills">
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="date">Date of Prescription *</label>
+                    <input type="date" id="date">
+                </div>
+                <button class="btn" onclick="analyzePrescription()">Analyze Prescription</button>
+                
+                <div class="result-container" id="resultContainer">
+                    <h3 id="resultTitle">Analysis Result</h3>
+                    <p id="resultDescription">Our analysis has completed and the results are shown below.</p>
+                    <div class="confidence-meter">
+                        <div class="confidence-level" id="confidenceLevel"></div>
+                    </div>
+                    <p>Confidence: <span id="confidenceValue">0%</span></p>
+                    <div id="warningSection" style="margin-top: 20px; display: none;">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Potential Issues Detected:</h4>
+                        <ul id="warningList" style="text-align: left; margin-top: 10px;">
+                            <!-- Warnings will be inserted here -->
+                        </ul>
+                    </div>
+                    <div id="successSection" style="margin-top: 20px; display: none;">
+                        <h4><i class="fas fa-check-circle"></i> Validation Passed:</h4>
+                        <ul id="successList" style="text-align: left; margin-top: 10px;">
+                            <!-- Success items will be inserted here -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <div class="section-title">
+                <h2>How Our System Works</h2>
+                <p>MedVerify uses a rule-based approach to detect prescription fraud</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Data Validation</h3>
+                    <p>Validates all prescription fields against expected formats and patterns.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Consistency Check</h3>
+                    <p>Checks for consistency between medication, dosage, and quantity.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Pattern Recognition</h3>
+                    <p>Identifies patterns that are common in fraudulent prescriptions.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Result Generation</h3>
+                    <p>Provides a detailed report with confidence score and detected issues.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>About MedVerify</h3>
+                    <p>MedVerify is a rule-based solution designed to combat prescription fraud by analyzing patterns and inconsistencies.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Beta Squad, AI Dept., GHRCEM , Nagpur</p>
+                    <p><i class="fas fa-phone"></i> (555) 123-4567</p>
+                    <p><i class="fas fa-envelope"></i> info@medverify.com</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Connect With Us</h3>
+                    <p>Follow us on social media for updates and news</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 MedVerify. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Database of known medications with typical dosages
+        const medicationDatabase = {
+            'amoxicillin': { typicalDosage: '500mg', maxQuantity: 30, controlled: false },
+            'lisinopril': { typicalDosage: '10mg', maxQuantity: 90, controlled: false },
+            'atorvastatin': { typicalDosage: '20mg', maxQuantity: 90, controlled: false },
+            'metformin': { typicalDosage: '500mg', maxQuantity: 180, controlled: false },
+            'amlodipine': { typicalDosage: '5mg', maxQuantity: 90, controlled: false },
+            'omeprazole': { typicalDosage: '20mg', maxQuantity: 30, controlled: false },
+            'albuterol': { typicalDosage: '100mcg', maxQuantity: 1, controlled: false }, // inhaler
+            'oxycodone': { typicalDosage: '5mg', maxQuantity: 20, controlled: true },
+            'hydrocodone': { typicalDosage: '5mg', maxQuantity: 30, controlled: true },
+            'xanax': { typicalDosage: '0.5mg', maxQuantity: 30, controlled: true },
+            'adderall': { typicalDosage: '10mg', maxQuantity: 30, controlled: true },
+            'vicodin': { typicalDosage: '5mg', maxQuantity: 30, controlled: true }
+        };
+
+        // Controlled substances that require extra scrutiny
+        const controlledSubstances = ['oxycodone', 'hydrocodone', 'xanax', 'adderall', 'vicodin'];
+
+        // Function to analyze prescription based on input data
+        function analyzePrescription() {
+            // Get form values
+            const doctorName = document.getElementById('doctorName').value.trim();
+            const licenseNumber = document.getElementById('licenseNumber').value.trim();
+            const medication = document.getElementById('medication').value.trim().toLowerCase();
+            const dosage = document.getElementById('dosage').value.trim();
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const refills = parseInt(document.getElementById('refills').value);
+            const date = new Date(document.getElementById('date').value);
+            const today = new Date();
+            
+            // Validate required fields
+            if (!doctorName || !licenseNumber || !medication || !dosage || isNaN(quantity) || !document.getElementById('date').value) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            // Initialize issues array
+            const issues = [];
+            const successes = [];
+            
+            // 1. Validate doctor's name format
+            if (!/^dr\.?\s+[a-z]+\s+[a-z]+$/i.test(doctorName)) {
+                issues.push("Doctor's name format is unusual. Expected format: 'Dr. FirstName LastName'");
+            } else {
+                successes.push("Doctor's name format is valid");
+            }
+            
+            // 2. Validate license number format (simplified)
+            if (!/^[a-z]{2}\d{5,7}$/i.test(licenseNumber)) {
+                issues.push("Medical license number format is invalid. Expected format: 2 letters followed by 5-7 numbers");
+            } else {
+                successes.push("Medical license number format is valid");
+            }
+            
+            // 3. Check medication against database
+            if (medication in medicationDatabase) {
+                successes.push("Medication is recognized in our database");
+                
+                // Check dosage
+                const typicalDosage = medicationDatabase[medication].typicalDosage;
+                if (dosage.toLowerCase() !== typicalDosage) {
+                    issues.push(`Dosage (${dosage}) differs from typical dosage (${typicalDosage}) for this medication`);
+                } else {
+                    successes.push(`Dosage matches typical dosage (${typicalDosage}) for this medication`);
+                }
+                
+                // Check quantity
+                const maxQuantity = medicationDatabase[medication].maxQuantity;
+                if (quantity > maxQuantity) {
+                    issues.push(`Quantity (${quantity}) exceeds maximum typical quantity (${maxQuantity}) for this medication`);
+                } else {
+                    successes.push(`Quantity is within typical range for this medication`);
+                }
+                
+                // Check if controlled substance
+                if (medicationDatabase[medication].controlled) {
+                    successes.push("Controlled substance detected - additional validation applied");
+                    
+                    // Extra checks for controlled substances
+                    if (refills > 0) {
+                        issues.push("Controlled substances typically have no refills or limited refills");
+                    }
+                    
+                    if (quantity > 30) {
+                        issues.push("Quantity for controlled substances is typically limited to 30 days supply");
+                    }
+                }
+            } else {
+                issues.push("Medication not found in our database - may be misspelled or unusual");
+            }
+            
+            // 4. Check refills
+            if (refills > 3) {
+                issues.push(`Number of refills (${refills}) is higher than typical`);
+            } else if (refills > 0) {
+                successes.push("Refill count is within typical range");
+            }
+            
+            // 5. Check date
+            if (date > today) {
+                issues.push("Prescription date is in the future - this is suspicious");
+            } else {
+                successes.push("Prescription date is valid");
+            }
+            
+            // 6. Check for weekend dates (many fraudulent prescriptions are written on weekends)
+            if (date.getDay() === 0 || date.getDay() === 6) {
+                issues.push("Prescription was written on a weekend - may require additional verification");
+            }
+            
+            // Calculate confidence score based on issues found
+            const baseScore = 85;
+            const issuePenalty = issues.length * 8;
+            const confidenceScore = Math.max(10, baseScore - issuePenalty);
+            
+            // Display results
+            const resultContainer = document.getElementById('resultContainer');
+            const confidenceLevel = document.getElementById('confidenceLevel');
+            const confidenceValue = document.getElementById('confidenceValue');
+            const resultTitle = document.getElementById('resultTitle');
+            const warningSection = document.getElementById('warningSection');
+            const warningList = document.getElementById('warningList');
+            const successSection = document.getElementById('successSection');
+            const successList = document.getElementById('successList');
+            
+            resultContainer.style.display = 'block';
+            
+            // Show loading animation
+            confidenceLevel.style.width = '0%';
+            confidenceValue.textContent = '0%';
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 2;
+                confidenceLevel.style.width = progress + '%';
+                confidenceValue.textContent = progress + '%';
+                
+                if (progress >= confidenceScore) {
+                    clearInterval(interval);
+                    
+                    // Set final results
+                    if (issues.length === 0) {
+                        resultContainer.className = 'result-container result-genuine';
+                        confidenceLevel.className = 'confidence-level confidence-genuine';
+                        resultTitle.innerHTML = "<i class='fas fa-check-circle'></i> Prescription Likely Genuine";
+                        successSection.style.display = 'block';
+                    } else {
+                        resultContainer.className = 'result-container result-fake';
+                        confidenceLevel.className = 'confidence-level confidence-fake';
+                        resultTitle.innerHTML = "<i class='fas fa-exclamation-triangle'></i> Potential Issues Detected";
+                        warningSection.style.display = 'block';
+                    }
+                    
+                    // Populate issues list
+                    warningList.innerHTML = '';
+                    issues.forEach(issue => {
+                        const li = document.createElement('li');
+                        li.textContent = issue;
+                        warningList.appendChild(li);
+                    });
+                    
+                    // Populate successes list
+                    successList.innerHTML = '';
+                    successes.forEach(success => {
+                        const li = document.createElement('li');
+                        li.textContent = success;
+                        successList.appendChild(li);
+                    });
+                }
+            }, 30);
+        }
+
+        // Set today's date as default
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const formattedDate = today.toISOString().substr(0, 10);
+            document.getElementById('date').value = formattedDate;
+        });
+    </script>
+</body>
+</html>
